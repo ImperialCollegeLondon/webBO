@@ -1,13 +1,4 @@
-"""Benchmark the website BO backend (website/bo_integration.py) on a 2-D test landscape.
-
-Drives run_bo / rerun_bo exactly as the website does, then plots
-  1. the 3-D objective surface with every evaluated point, and
-  2. a convergence plot (observed value, best-so-far, true optimum).
-
-Usage:
-    python bo_landscape_demo.py --function peaks --iterations 30 --acq EI
-    python bo_landscape_demo.py --mode MIN   # minimise instead
-"""
+"""Benchmark the website BO backend (website/bo_integration.py) on a 2-D test landscape."""
 import argparse
 import importlib.util
 import json
@@ -18,14 +9,9 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-# Load bo_integration directly so the Flask app in website/__init__.py isn't imported.
-_spec = importlib.util.spec_from_file_location(
-    "bo_integration", Path(__file__).parent / "website" / "bo_integration.py"
-)
-bo_integration = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(bo_integration)
+from website import bo_integration # bo_integration to test
 
-
+# Just LLM coded landscapes to test the backend
 def peaks(x, y):
     """MATLAB 'peaks' plus ripples: several local maxima, one global maximum."""
     base = (
@@ -34,7 +20,6 @@ def peaks(x, y):
         - 1 / 3 * np.exp(-((x + 1) ** 2) - y**2)
     )
     return base + 0.6 * np.sin(2.5 * x) * np.cos(2.5 * y)
-
 
 def ackley(x, y):
     """Negated Ackley: a single sharp global maximum (0 at the origin) in a sea of bumps."""
@@ -45,18 +30,15 @@ def ackley(x, y):
         + 20
     )
 
-
 def rastrigin(x, y):
     """Negated Rastrigin: a regular grid of local maxima, global maximum 0 at the origin."""
     return -(20 + x**2 - 10 * np.cos(2 * np.pi * x) + y**2 - 10 * np.cos(2 * np.pi * y))
-
 
 LANDSCAPES = {
     "peaks": (peaks, (-3.0, 3.0)),
     "ackley": (ackley, (-5.0, 5.0)),
     "rastrigin": (rastrigin, (-5.12, 5.12)),
 }
-
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -158,7 +140,6 @@ def main():
     print(f"Saved {args.out}_surface.png and {args.out}_convergence.png")
     if not args.no_show:
         plt.show()
-
 
 if __name__ == "__main__":
     main()

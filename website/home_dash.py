@@ -15,9 +15,6 @@ from .bo_integration import next_recommendations
 
 home_dash = Blueprint("home_dash", __name__)
 
-
-
-
 @home_dash.route('/tutorial', methods=['GET'])
 @login_required
 def tutorial():
