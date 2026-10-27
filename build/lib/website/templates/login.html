@@ -1,0 +1,47 @@
+{% extends "base.html" %} {% block title %}Login{% endblock %}
+
+{% block content %}
+<div class="jumbotron">
+    <div class="row">
+        <div class="col-md-8">
+            <h1 class="display-4">web-BO</h1>
+            <p class="lead">This is a simple GUI to support Bayesian Optimization</p>
+            <hr class="my-4">
+            <p>web-BO expects data of a certain format to perform. We strongly suggest exploring the example codes</p>
+
+            <hr />
+            <p>
+                To explore as a guest user, we suggest running the application locally using the instructions:
+            </p>
+            <a href="https://github.com/austin-mroz/webBO" class="btn btn-primary btn-lg" role="button">Explore as a
+                guest!</a>
+        </div>
+        <div class="col-md-4">
+            <img src="{{ url_for('static', filename='web-BO_logo.png') }}" class="img-thumbnail">
+        </div>
+    </div>
+</div>
+<form method="POST">
+    <h3 align="center">Login</h3>
+    <div class="form-group">
+        <label for="email">Username</label>
+        <input type="text" , class="form-control" id="email" name="email" placeholder="Enter username" />
+    </div>
+    <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" , class="form-control" id="password" name="password" placeholder="Enter password" />
+    </div>
+    <br />
+    <div class="row">
+        <div class="col">
+            <button type="submit" class="btn btn-primary" name="action" value="submit">Submit</button>
+        </div>
+        <div class="col">
+            <div class="align-self-end">
+                <button type="submit" class="btn btn-secondary" name="action" value="signup">Sign Up</button>
+            </div>
+        </div>
+    </div>
+
+</form>
+{% endblock %}

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css"
+        integrity="sha384-Vkoo8x4CGsO3+Hhxv8T/Q5PaXtkKtu6ug5TOeNV6gBiFeWPGFN9MuhOf23Q9Ifjh" crossorigin="anonymous" />
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css"
+        crossorigin="anonymous" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
+
+    <title>{% block title %}Home{% endblock %}</title>
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbar">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbar">
+            <div class="navbar-nav">
+                {% if user.is_authenticated %}
+                <a class="nav-item nav-link" id="home" href="/">Home</a>
+                <a class="nav-item nav-link" id="logout" href="/logout">Logout</a>
+                {% else %}
+                <a class="nav-item nav-link" id="login" href="/login">Login</a>
+                <a class="nav-item nav-link" id="signUp" href="/sign-up">Sign Up</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    {% with messages = get_flashed_messages(with_categories=true) %} {% if
+    messages %} {% for category, message in messages %} {% if category ==
+    'error' %}
+    <div class="alert alert-danger alter-dismissable fade show" role="alert">
+        {{ message }}
+        <button type="button" class="close" data-dismiss="alert">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+    {% else %}
+    <div class="alert alert-success alter-dismissable fade show" role="alert">
+        {{ message }}
+        <button type="button" class="close" data-dismiss="alert">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+    {% endif %} {% endfor %} {% endif %} {% endwith %}
+
+    <div class="container">{% block content %} {% endblock %}</div>
+    <script src="https://code.jquery.com/jquery-3.3.1.js"
+        integrity="sha256-2Kok7MbOyxpgUVvAk/HJ2jigOSYS2auK4Pfzbm7uH60=" crossorigin="anonymous"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js"
+        integrity="sha384-ApNbgh9B+Y1QKtv3Rn7W3mgPxhU9K/ScQsAP7hUibX39j7fakFPskvXusvfa0b4Q"
+        crossorigin="anonymous"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"
+        integrity="sha384-JZR6Spejh4U02d8jOt6vLEHfe/JQGiRRSQQxSfFWpi1MquVdAyjUar5+76PVCmYl"
+        crossorigin="anonymous"></script>
+    {% block javascript %}
+    <script type="text/javascript">
+        function deleteDataset(noteId) {
+            fetch("/delete-dataset", {
+                method: "POST",
+                body: JSON.stringify({ noteId: noteId }),
+            }).then((_res) => {
+                window.location.href = "/";
+            });
+        }
+    </script>
+
+    <script type="text/javascript">
+        $(document).ready(function () {
+
+            var current_fs, next_fs, previous_fs; //fieldsets
+            var opacity;
+
+            $(".next").click(function (event) {
+                event.preventDefault();
+
+                current_fs = $(this).parent();
+                next_fs = $(this).parent().next();
+
+                //Add Class Active
+                $("#progressbar li").eq($("fieldset").index(next_fs)).addClass("active");
+
+                //Pass info to backend
+                //Build an object with the form data
+                var formData = {};
+                $('#msform').serializeArray().forEach(function (field) {
+                    formData[field.name] = field.value;
+                })
+                console.log(formData)
+
+                //Pass info to backend
+                $.ajax({
+                    type: "POST",
+                    url: "{{ url_for('experiment_forms._get_expt_info') }}", // replace with your endpoint
+                    data: JSON.stringify(formData), // form data as JSON
+                    contentType: "application/JSON",
+                    success: function (response) {
+                    },
+                });
+
+                //show the next fieldset
+                next_fs.show();
+                current_fs.hide();
+                //hide the current fieldset with style
+
+            });
+
+            $(".previous").click(function () {
+
+                current_fs = $(this).parent();
+                previous_fs = $(this).parent().prev();
+
+                //Remove class active
+                $("#progressbar li").eq($("fieldset").index(current_fs)).removeClass("active");
+
+                //show the previous fieldset
+                previous_fs.show();
+                current_fs.hide();
+
+                //hide the current fieldset with style
+                current_fs.animate({ opacity: 0 }, {
+                    step: function (now) {
+                        // for making fielset appear animation
+                        opacity = 1 - now;
+
+                        current_fs.css({
+                            'display': 'none',
+                            'position': 'relative'
+                        });
+                        previous_fs.css({ 'opacity': opacity });
+                    },
+                    duration: 600
+                });
+            });
+
+            $('.radio-group .radio').click(function () {
+                $(this).parent().find('.radio').removeClass('selected');
+                $(this).addClass('selected');
+            });
+
+            $(".submit").click(function () {
+                return false;
+            });
+        });
+
+    </script>
+    <script charset="utf-8" type="text/javascript">
+
+        $(function () {
+
+            // jQuery selection for the 2 select boxes
+            var dropdown = {
+                dataset: $('#dataset_name'),
+                target: $('#target_name')
+            };
+
+            // call to update on load
+            updateCounties();
+
+            // function to call XHR and update county dropdown
+            function updateCounties() {
+                var send = {
+                    dataset: dropdown.dataset.val()
+                };
+                dropdown.target.attr('disabled', 'disabled');
+                dropdown.target.empty();
+                $.getJSON("{{ url_for('experiment_forms._get_dataset_info') }}", send, function (data) {
+                    data.forEach(function (item) {
+                        dropdown.target.append(
+                            $('<option>', {
+                                value: item[0],
+                                text: item[1]
+                            })
+                        );
+                    });
+                    dropdown.target.removeAttr('disabled');
+                });
+            }
+
+            // event listener to state dropdown change
+            dropdown.dataset.on('change', function () {
+                updateCounties();
+            });
+
+        });
+
+    </script>
+    <script type="text/javascript">
+        function addParameterElement(val, row) {
+            console.log(val)
+            console.log(row)
+            var formData = {};
+            $('#msform').serializeArray().forEach(function (field) {
+                formData[field.name] = field.value;
+            })
+            console.log(JSON.stringify(formData))
+
+            if (val == "cat") {
+                var element = document.createElement("i");
+                element.className = "bi-arrow-right-circle";
+                document.getElementById('new-elements-'.concat(row)).appendChild(element);
+                var element2 = document.createElement("input");
+                element2.className = "form-control";
+                element2.id = "formFile";
+                element2.name = "formFile-".concat(row);
+                element2.type = "file";
+                element2.placeholder = "upload list of options";
+                document.getElementById("new-elements-min-".concat(row)).appendChild(element2);
+                document.getElementById("new-elements-min-".concat(row)).setAttribute("aria-label", "Example input");
+                document.getElementById("new-elements-min-".concat(row)).setAttribute("aria-describedby", "button-addon");
+            }
+            else if (val == "subs") {
+                var element = document.createElement("i");
+                element.className = "bi-arrow-right-circle";
+                document.getElementById('new-elements-'.concat(row)).appendChild(element);
+                var element2 = document.createElement("input");
+                element2.className = "form-control";
+                element2.id = "formFile";
+                element2.name = "formFile-".concat(row);
+                element2.type = "file";
+                element2.placeholder = "upload list of options";
+                document.getElementById("new-elements-min-".concat(row)).appendChild(element2);
+                document.getElementById("new-elements-min-".concat(row)).setAttribute("aria-label", "Example input");
+                document.getElementById("new-elements-min-".concat(row)).setAttribute("aria-describedby", "button-addon");
+                options = `
+                    <select class="selectpicker" name="new-elements-subs">
+                        <option selected>Open this select menu</option>
+                        <option value="MORDRED">Mordred</option>
+                        <option value="RDKIT">rdkit</option>
+                        <option value="MORGAN_FP">Morgan FP</option>
+                        <option value="OHE">One-Hot Encoding</option>
+                    </select>
+                    `;
+                document.getElementById("new-elements-to-".concat(row)).insertAdjacentHTML('beforeend', options);
+            }
+            else {
+                var element1 = document.createElement("i");
+                element1.className = "bi-arrow-right-circle";
+                document.getElementById('new-elements-'.concat(row)).appendChild(element1);
+                var element2 = document.createElement("textarea");
+                element2.name = "new-elements-min-".concat(row);
+                element2.rows = "1";
+                element2.cols = "3";
+                document.getElementById('new-elements-min-'.concat(row)).appendChild(element2);
+                document.getElementById('new-elements-to-'.concat(row)).insertAdjacentHTML('beforeend', '<p>to</p>');
+                var element3 = document.createElement("textarea");
+                element3.name = "new-elements-max-".concat(row);
+                element3.rows = "1";
+                element3.cols = "3";
+                document.getElementById('new-elements-max-'.concat(row)).appendChild(element3);
+            }
+        }
+    </script>
+    {% endblock %}
+</body>
+
+</html>

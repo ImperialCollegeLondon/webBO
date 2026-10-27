@@ -44,10 +44,11 @@
                     {% for column in recs.columns %}
                     <td style="border: 1px solid black; background-color: rgb(226, 142, 205);">
                         {% if column != 'iteration' and column != target_name %}
-                            {% if row[column] is number %}
-                                <input type="text" name={{ column }} id={{ column }} placeholder={{ "%.3g" | format(row[column]) }} />
+                            {# prefilled (not placeholder) so the recommended conditions are submitted unless edited #}
+                            {% if row[column] == 'insert' %}
+                                <input type="text" name="{{ column }}" id="{{ column }}" placeholder="insert" />
                             {% else %}
-                                <input type="text" name={{ column }} id={{ column }} placeholder={{ (row[column]) }} />
+                                <input type="text" name="{{ column }}" id="{{ column }}" value="{{ row[column] }}" />
                             {% endif %}
                         {% elif column == target_name %}
                             <input type="text" name={{ column }} id={{ column }} />

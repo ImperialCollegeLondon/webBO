@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html>
+
+<style>
+
+    /*EM: NOTE: All of this styling is just for the inputs required when 'chemical' is from the 'define your parameter space' dropdown menu*/
+    .form-check-label {
+        margin-right: 100px; /* EM: this allows you to adjust the distance between the chemical variable descriptors (e.g. "RDKit chemical descriptors"/"MORDRED") and their selection circles*/
+    }
+    .form-check {
+        position: relative; /* Ensure relative positioning for label */
+        line-height: 1.5; /* Reset line-height for label */
+    }
+    .form-check-input {
+        position: absolute; /* Position checkbox absolutely */
+        top: 45%; /* Move checkbox 50% down */
+        transform: translateY(-50%); /* Adjust back up by 50% of its height */
+        margin-right: 10px; /* Adjust as needed */
+    }
+</style>
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css"
+        integrity="sha384-Vkoo8x4CGsO3+Hhxv8T/Q5PaXtkKtu6ug5TOeNV6gBiFeWPGFN9MuhOf23Q9Ifjh" crossorigin="anonymous" />
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css"
+        crossorigin="anonymous" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+
+    <title>{% block title %}Home{% endblock %}</title>
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbar">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbar">
+            <div class="navbar-nav">
+                {% if user.is_authenticated %}
+                <a class="nav-item nav-link" id="home" href="/">Suprashare home</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    {% with messages = get_flashed_messages(with_categories=true) %} {% if
+    messages %} <ul class = flashes> {% for category, message in messages %} {% if category ==
+    'error' %}
+    <div class="alert alert-danger alter-dismissable fade show" role="alert">
+        {{ message }}
+        <button type="button" class="close" data-dismiss="alert">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+    {% else %}
+    <div class="alert alert-success alter-dismissable fade show" role="alert">
+        {{ message }}
+        <button type="button" class="close" data-dismiss="alert">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+    {% endif %} {% endfor %} </ul> {% endif %} {% endwith %}
+
+    <div class="container">{% block content %} {% endblock %}</div>
+    <script src="https://code.jquery.com/jquery-3.3.1.js"
+        integrity="sha256-2Kok7MbOyxpgUVvAk/HJ2jigOSYS2auK4Pfzbm7uH60=" crossorigin="anonymous"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js"
+        integrity="sha384-ApNbgh9B+Y1QKtv3Rn7W3mgPxhU9K/ScQsAP7hUibX39j7fakFPskvXusvfa0b4Q"
+        crossorigin="anonymous"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"
+        integrity="sha384-JZR6Spejh4U02d8jOt6vLEHfe/JQGiRRSQQxSfFWpi1MquVdAyjUar5+76PVCmYl"
+        crossorigin="anonymous"></script>
+    {% block javascript %}
+    <script type="text/javascript">
+        function deleteDataset(noteId) {
+            fetch("/delete-dataset", {
+                method: "POST",
+                body: JSON.stringify({ noteId: noteId }),
+            }).then((_res) => {
+                window.location.href = "/";
+            });
+        }
+    </script>
+
+    <script type="text/javascript">
+        function deleteExperiment(noteId) {
+            fetch("/delete-experiment", {
+                method: "POST",
+                body: JSON.stringify({ noteId: noteId }),
+            }).then((_res) => {
+                window.location.href = "/";
+            }).catch(error => {
+                console.error('Error:', error);
+            });
+        }
+    </script>
+    <script type="text/javascript">
+        function addSampleDataset() {
+            fetch("/add-sample-dataset", {
+                method: "POST",
+            }).then((_res) => {
+                window.location.href = "/";
+            });
+        }
+    </script>
+
+    <script type="text/javascript">
+        function checkParameters() {
+            // Get all the select elements
+            var selects = document.getElementsByTagName('select');
+            var vars = [];
+            for (var i = 0; i < selects.length; i++) {
+                var select = selects[i];
+                // Check if the select element is part of the parameter space
+                if (select.name.startsWith('parameterspace-')) {
+                    // Check if a valid option is selected
+                    vars.push(select.name.replace('parameterspace-', ''))
+                    if (select.value == 'Open this select menu') {
+                        alert('Please select a valid option for ' + select.name);
+                        return;
+                    }
+                }
+            }
+            // console.log(vars)
+            // If all inputs are valid, you can proceed with the form submission or the next step
+            // alert('All inputs are valid'); // EM: I have commented out this line as a) it is repeated in line 142, and b) line 142 actually correctly tells you whether there has been a mistake - this line always says all inputs are valid, even when they're not
+            var textareas = document.getElementsByTagName('textarea')
+            var textareasArray = Array.from(textareas);
+            console.log(textareas);
+            for (var i = 0; i < vars.length; i++) {
+                var variable = vars[i];
+                var checkMax = 'max-vals-'.concat(variable)
+                console.log(checkMax)
+                if (textareasArray.includes(checkMax)) {
+                    console.log('works?')
+                    console.log('---------------')
+                }
+            }
+            for (var i = 0; i < textareas.length; i++) {
+                var textarea = textareas[i];
+                // Check if the textarea element is a min or max value
+                if (textarea.name.startsWith('min-vals-') || textarea.name.startsWith('max-vals-')) {
+                    // Check if the value is a number
+                    if (isNaN(textarea.value)) {
+                        alert('Please enter a number for ' + textarea.name);
+                        return;
+                    }
+                    // Check if the value is within an acceptable range
+                    //if (textarea.value < 0 || textarea.value > 100) {
+                    //    alert('Please enter a number between 0 and 100 for ' + textarea.name);
+                    //    return;
+                    //}
+
+                    //let col = textarea.name.split('-').pop(); // get the column identifier
+                    //let minVal = document.querySelector(`textarea[name='min-vals-${col}']`).value;
+                    //let maxVal = document.querySelector(`textarea[name='max-vals-${col}']`).value;
+                    //
+                    // Check if the min value is < max value
+                    //if (parseFloat(minVal) >= parseFloat(maxVal)) {
+                    //    alert('Please ensure that the minimum value is less than the maximum value for ' + col);
+                    //    return;
+                    //}
+                }
+            }
+            // If all inputs are valid, you can proceed with the form submission or the next step
+            alert('All inputs are valid');
+        }
+    </script>
+
+    <script type="text/javascript">
+        $(document).ready(function () {
+
+            var current_fs, next_fs, previous_fs; //fieldsets
+            var opacity;
+
+            $(".next").click(function (event) {
+                event.preventDefault();
+
+                current_fs = $(this).parent();
+                next_fs = $(this).parent().next();
+
+                //Add Class Active
+                $("#progressbar li").eq($("fieldset").index(next_fs)).addClass("active");
+
+                //Pass info to backend
+                //Build an object with the form data
+                var formData = {};
+                $('#msform').serializeArray().forEach(function (field) {
+                    formData[field.name] = field.value;
+                })
+                console.log(formData)
+
+                //Pass info to backend
+                $.ajax({
+                    type: "POST",
+                    url: "{{ url_for('experiment_forms._get_expt_info') }}", // replace with your endpoint
+                    data: JSON.stringify(formData), // form data as JSON
+                    contentType: "application/JSON",
+                    success: function (response) {
+                    },
+                });
+
+                //show the next fieldset
+                next_fs.show();
+                current_fs.hide();
+                //hide the current fieldset with style
+
+            });
+
+            $(".previous").click(function () {
+
+                current_fs = $(this).parent();
+                previous_fs = $(this).parent().prev();
+
+                //Remove class active
+                $("#progressbar li").eq($("fieldset").index(current_fs)).removeClass("active");
+
+                //show the previous fieldset
+                previous_fs.show();
+                current_fs.hide();
+
+                //hide the current fieldset with style
+                current_fs.animate({ opacity: 0 }, {
+                    step: function (now) {
+                        // for making fielset appear animation
+                        opacity = 1 - now;
+
+                        current_fs.css({
+                            'display': 'none',
+                            'position': 'relative'
+                        });
+                        previous_fs.css({ 'opacity': opacity });
+                    },
+                    duration: 600
+                });
+            });
+
+            $('.radio-group .radio').click(function () {
+                $(this).parent().find('.radio').removeClass('selected');
+                $(this).addClass('selected');
+            });
+
+            $(".submit").click(function () {
+                return false;
+            });
+        });
+
+    </script>
+    <script charset="utf-8" type="text/javascript">
+
+        $(function () {
+
+            // jQuery selection for the 2 select boxes
+            var dropdown = {
+                dataset: $('#dataset_name'),
+                target: $('#target_name')
+            };
+
+            // call to update on load
+            updateCounties();
+
+            // function to call XHR and update county dropdown
+            function updateCounties() {
+                var send = {
+                    dataset: dropdown.dataset.val()
+                };
+                dropdown.target.attr('disabled', 'disabled');
+                dropdown.target.empty();
+                $.getJSON("{{ url_for('experiment_forms._get_dataset_info') }}", send, function (data) {
+                    data.forEach(function (item) {
+                        dropdown.target.append(
+                            $('<option>', {
+                                value: item[0],
+                                text: item[1]
+                            })
+                        );
+                    });
+                    dropdown.target.removeAttr('disabled');
+                });
+            }
+
+            // event listener to state dropdown change
+            dropdown.dataset.on('change', function () {
+                updateCounties();
+            });
+
+        });
+
+    </script>
+    <script type="text/javascript">
+        function addParameterElement(val, row) {
+            // console.log(val)
+            // console.log(row)
+            var formData = {};
+            $('#msform').serializeArray().forEach(function (field) {
+                formData[field.name] = field.value;
+            })
+            console.log(JSON.stringify(formData))
+
+            if (val == "cat") {
+                var container = document.getElementById(`new-elements-${row}`);
+    
+                // Delete old content
+                container.innerHTML = '';
+
+                // Now add new content
+                var element2 = document.createElement("input");
+                element2.className = "form-control";
+                element2.id = "formFile-".concat(row);
+                element2.name = "formFile-".concat(row);
+                element2.type = "file";
+                element2.placeholder = "upload list of options";
+                document.getElementById("new-elements-".concat(row)).appendChild(element2);
+                document.getElementById("new-elements-".concat(row)).setAttribute("aria-label", "Example input");
+                document.getElementById("new-elements-".concat(row)).setAttribute("aria-describedby", "button-addon");
+            }
+            else if (val == "subs") {
+                var container = document.getElementById(`new-elements-${row}`);
+    
+                // Delete old content
+                container.innerHTML = '';
+
+                // Now add new content
+                var newContent = `
+                <div class="row">
+                    <div class="col">
+                        <p>Upload list of SMILES options</p>
+                        <input class="form-control" id="formFile-${row}" name="formFile-${row}"
+                            type="file" placeholder="upload list of options" />
+                    </div>
+                    <div class="col">
+                        <p>Select your encoding type</p>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="exampleRadios-${row}"
+                                id="exampleRadios1-${row}" value="RDKIT" checked>
+                            <label class="form-check-label" for="exampleRadios1-${row}">
+                                RDKit chemical descriptors
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="exampleRadios-${row}"
+                                id="exampleRadios2-${row}" value="MORGAN_FP">
+                            <label class="form-check-label" for="exampleRadios2-${row}">
+                                Morgan
+                            </label>
+                        </div>
+                        <div class="form-check disabled">
+                            <input class="form-check-input" type="radio" name="exampleRadios-${row}"
+                                id="exampleRadios3-${row}" value="MORDRED">
+                            <label class="form-check-label" for="exampleRadios3-${row}">
+                                MORDRED
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                `
+                document.getElementById("new-elements-".concat(row)).insertAdjacentHTML('beforeend', newContent);
+
+            }
+            else {
+                var container = document.getElementById(`new-elements-${row}`);
+    
+                // Delete old content
+                container.innerHTML = '';
+
+                // Now add new content
+                var newContent = `
+                    <div class="row">
+                            <div class="col">
+                                <textarea name="min-vals-${row}" rows="1" cols="3"></textarea>
+                            </div>
+                            <div class="col" align="center">
+                                <p>to</p>
+                            </div>
+                            <div class="col">
+                                <textarea name="max-vals-${row}" rows="1" cols="3" ></textarea>
+                            </div>
+                    </div>
+                `
+                document.getElementById("new-elements-".concat(row)).insertAdjacentHTML('beforeend', newContent);
+
+            }
+        }
+    </script>
+    {% endblock %}
+</body>
+
+</html>

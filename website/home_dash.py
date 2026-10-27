@@ -10,7 +10,7 @@ import plotly.graph_objects as go
 import plotly
 from summit.benchmarks import get_pretrained_reizman_suzuki_emulator
 from summit.utils.dataset import DataSet
-from .bo_integration import run_bo, rerun_bo
+from .bo_integration import next_recommendations
 
 
 home_dash = Blueprint("home_dash", __name__)
@@ -131,11 +131,13 @@ def view_experiment(expt_name):
         if request.form['action'] == "view-my-stuff":
             return redirect(url_for('home_dash.home'))
         if request.form['action'] == 'run':
-            recs, campaign = run_bo(expt, expt.target, batch_size=expt.batch_size)
-            recs['iteration'] = df['iteration'].max() + 1
+            raw_df = pd.read_json(expt.data)  # df's target column was stringified for display above
+            recs = next_recommendations(expt, target_column_name, raw_df, opt_type=expt.opt_type, batch_size=expt.batch_size)
+            recs['iteration'] = raw_df['iteration'].max() + 1
+            # run_expt / add_measurements index recs by the dataset's column order
+            recs = recs.reindex(columns=raw_df.columns).reset_index(drop=True)
             expt.next_recs = recs.to_json()
             expt.iterations_completed = expt.iterations_completed + 1
-            expt.data = df.to_json(orient='records')
             db.session.add(expt)
             db.session.flush()
             db.session.commit()

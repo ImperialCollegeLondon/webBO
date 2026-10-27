@@ -2,13 +2,16 @@
 name = "bake"
 dynamic = ["version"]
 dependencies = [
-    'baybe',
+    'baybe==0.8.2',
     'flask',
     'sqlalchemy',
     'flask-sqlalchemy',
     'flask-login',
     'dash',
-    'baybe[chem]',
+    'baybe[chem]==0.8.2',
+    'matplotlib',
+    'numpy<2',
+    'pandas<2.2',
     'flask-wtf',
 ]
 
@@ -18,6 +21,9 @@ dev = ['black', 'flake8', 'mypy', 'isort']
 [build-system]
 requires = ["setuptools", "setuptools-scm"]
 build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["website"]
 
 [tool.setuptools.package-data]
 splashd = ['py.typed']
