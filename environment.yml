@@ -114,6 +114,7 @@ dependencies:
       - scikit-learn==1.4.2
       - scikit-learn-extra==0.3.0
       - scipy==1.13.0
+      - setuptools<81
       - setuptools-scm==8.1.0
       - six==1.16.0
       - skorch==0.11.0

@@ -42,7 +42,7 @@ LANDSCAPES = {
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--function", choices=LANDSCAPES, default="rastrigin")
+    parser.add_argument("--function", choices=LANDSCAPES, default="ackley")
     parser.add_argument("--iterations", type=int, default=30, help="number of BO rounds")
     parser.add_argument("--batch-size", type=int, default=1)
     parser.add_argument("--mode", choices=["MAX", "MIN"], default="MAX", help="maximise or minimise the landscape")
